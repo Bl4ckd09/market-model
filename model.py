@@ -61,14 +61,15 @@ def fit_predict(train, test, columns, texts=None):
     return build(*best).fit(a, ranks(y)).predict(b), best, float(np.mean(scores[best]))
 
 
-def spread(prediction, y):
+def spread(prediction, y, cost):
     order, n = np.argsort(prediction), len(y) // 5
-    return y[order[-n:]].mean() - y[order[:n]].mean() - 2 * COST
+    top, bottom = order[-n:], order[:n]
+    return y[top].mean() - y[bottom].mean() - cost[top].mean() - cost[bottom].mean()
 
 
 def ranges(test, predictions, draws=2000):
     """95% ranges that redraw whole filing weeks, for each model and for each model minus prices alone."""
-    y = np.array([r["y"] for r in test])
+    y, cost = np.array([r["y"] for r in test]), np.array([r.get("cost", COST) for r in test])
     weeks = {}
     for i, r in enumerate(test):
         weeks.setdefault(dt.date.fromisoformat(r["date"]).isocalendar()[:2], []).append(i)
@@ -76,13 +77,13 @@ def ranges(test, predictions, draws=2000):
     for _ in range(draws):
         i = np.concatenate([weeks[k] for k in rng.integers(len(weeks), size=len(weeks))])
         for name, p in predictions.items():
-            out[name].append((spearmanr(p[i], y[i]).statistic, spread(p[i], y[i])))
+            out[name].append((spearmanr(p[i], y[i]).statistic, spread(p[i], y[i], cost[i])))
     out = {k: np.array(v) for k, v in out.items()}
     pct = lambda x: [round(float(v), 4) for v in np.percentile(x, [2.5, 97.5])]
     report = {}
     for name, p in predictions.items():
         report[name] = {"rank_corr": round(float(spearmanr(p, y).statistic), 4), "rank_corr_95": pct(out[name][:, 0]),
-                        "top_minus_bottom": round(float(spread(p, y)), 4), "top_minus_bottom_95": pct(out[name][:, 1])}
+                        "top_minus_bottom": round(float(spread(p, y, cost)), 4), "top_minus_bottom_95": pct(out[name][:, 1])}
         if name != "prices":
             report[name]["gain_over_prices"] = round(report[name]["rank_corr"] - float(spearmanr(predictions["prices"], y).statistic), 4)
             report[name]["gain_95"] = pct(out[name][:, 0] - out["prices"][:, 0])
