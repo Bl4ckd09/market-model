@@ -1,0 +1,23 @@
+{
+  "raised_outlook": "Does the company raise its own financial outlook or guidance compared with what it gave before?",
+  "cut_outlook": "Does the company lower its own financial outlook or guidance compared with what it gave before?",
+  "kept_outlook": "Does the company say it is keeping its earlier financial outlook or guidance unchanged?",
+  "beat_own_guidance": "Does the release say that results were above the company's own guidance or expectations?",
+  "missed_own_guidance": "Does the release say that results were below the company's own guidance or expectations?",
+  "revenue_grew": "Did revenue grow compared with the same quarter a year earlier?",
+  "growth_faster": "Does the release say or show that growth is speeding up compared with earlier quarters?",
+  "demand_strong": "Does the release describe strong customer demand?",
+  "demand_weak": "Does the release describe weak or falling customer demand?",
+  "costs_rising": "Does the release say that rising costs hurt profit?",
+  "margin_up": "Did the profit margin improve compared with the same quarter a year earlier?",
+  "one_time_gain": "Does the release say that profit was helped by a one-time item?",
+  "one_time_loss": "Does the release say that profit was hurt by a one-time item, such as an impairment or a legal cost?",
+  "restructuring": "Does the release announce job cuts, closures or a restructuring plan?",
+  "new_buyback": "Does the release announce a new or larger share buyback?",
+  "dividend_up": "Does the release announce a higher dividend?",
+  "dividend_cut": "Does the release announce a lower or suspended dividend?",
+  "cash_worry": "Does the release express concern about cash, debt repayment or the ability to continue in business?",
+  "cautious_tone": "Do the executives sound cautious or worried about the coming quarters?",
+  "blames_economy": "Does the release blame the economy, tariffs or other outside events for weaker results?",
+  "direct_guess": "Will this company's stock do better than the overall US stock market over the next 5 trading days?"
+}

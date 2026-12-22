@@ -1,0 +1,9 @@
+[project]
+name = "market-model"
+version = "0.1.0"
+description = "Tests whether Jev's reading of earnings releases improves a stock prediction model"
+requires-python = ">=3.12"
+dependencies = ["numpy", "scikit-learn", "scipy"]
+
+[dependency-groups]
+dev = ["pytest"]
