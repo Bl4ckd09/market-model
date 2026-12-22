@@ -1,0 +1,23 @@
+question             news move next 5 days   average news move if yes / no
+raised_outlook           0.124       0.031   +3.02% / -0.67%
+cut_outlook             -0.169      -0.011   -2.81% / +0.80%
+kept_outlook            -0.034      -0.026   -0.37% / +0.18%
+beat_own_guidance        0.109       0.012   +1.72% / -0.34%
+missed_own_guidance     -0.194      -0.026   -2.53% / +1.19%
+revenue_grew             0.094      -0.001   +1.19% / -0.37%
+growth_faster            0.149       0.045   +2.30% / -0.51%
+demand_strong            0.081       0.017   +1.03% / -0.18%
+demand_weak             -0.129      -0.003   -2.25% / +0.66%
+costs_rising            -0.091      -0.013   -1.36% / +0.44%
+margin_up                0.181       0.006   +2.39% / -0.56%
+one_time_gain            0.049       0.025   +0.70% / -0.09%
+one_time_loss           -0.067       0.021   -0.95% / +0.36%
+restructuring           -0.057       0.012   -0.99% / +0.34%
+new_buyback              0.022       0.049   +0.31% / +0.01%
+dividend_up              0.021       0.052   +0.30% / +0.01%
+dividend_cut            -0.043      -0.005   -0.60% / +0.24%
+cash_worry              -0.042      -0.043   -0.24% / +0.15%
+cautious_tone           -0.172      -0.021   -2.88% / +0.82%
+blames_economy          -0.143       0.004   -2.19% / +0.65%
+direct_guess             0.255       0.032   +3.33% / -0.81%
+one side of 95% noise is about 0.025
