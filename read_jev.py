@@ -12,27 +12,33 @@ def ask(path):
     if out.exists():
         return json.loads(out.read_text())["tokens"]
     text = gzip.decompress(path.read_bytes()).decode()[:MAX_CHARS]
-    if len(text) < 500:
-        return 0  # an empty or broken page
-    body = json.dumps({"model": MODEL, "state": {"release": text}, "questions": QUESTIONS}).encode()
-    for wait in (2, 8, 30, 60, None):
+    if len(text) < 500 or text.startswith("%PDF"):
+        return 0  # an empty page, or a PDF whose text cannot be read here
+    waits = [2, 8, 30, 60, None]
+    while True:
+        body = json.dumps({"model": MODEL, "state": {"release": text}, "questions": QUESTIONS}).encode()
         try:
             req = urllib.request.Request("https://api.typesafe.ai/v1/systemone", body, {
                 "Authorization": "Bearer " + os.environ["TYPESAFE_API_KEY"], "Content-Type": "application/json", "User-Agent": "market-model/0.1"})
             reply = json.load(urllib.request.urlopen(req, timeout=60))
             break
         except urllib.error.HTTPError as e:
+            if e.code == 400 and b"max_tokens_exceeded" in e.read() and len(text) > 5000:
+                text = text[: len(text) // 2]  # dense tables use more tokens per character
+                continue
+            wait = waits.pop(0)
             if wait is None or e.code not in (429, 500, 502, 503, 504):
                 print("failed", path.stem, e.code, flush=True)
                 return 0
             time.sleep(wait)
         except OSError:
+            wait = waits.pop(0)
             if wait is None:
                 raise
             time.sleep(wait)
     answers = {k: reply["answers"][k]["noul"] for k in QUESTIONS}
     tokens = reply["usage"]["input_tokens"]
-    out.write_text(json.dumps({"model": reply["model"], "tokens": tokens, "answers": answers}))
+    out.write_text(json.dumps({"model": reply["model"], "tokens": tokens, "chars": len(text), "answers": answers}))
     return tokens
 
 
