@@ -1,0 +1,76 @@
+{
+  "left_out": {
+    "spread above 5%": 2035,
+    "no usable quote": 851,
+    "outside trading time": 46,
+    "too small or too new": 11,
+    "no Jev answer or no time": 3,
+    "missing daily price": 4
+  },
+  "train": 1517,
+  "test": 1530,
+  "chosen": {
+    "prices": {
+      "setting": [
+        "ridge",
+        10000
+      ],
+      "training_score": 0.0332
+    },
+    "prices+jev": {
+      "setting": [
+        "ridge",
+        10000
+      ],
+      "training_score": 0.0776
+    }
+  },
+  "models": {
+    "prices": {
+      "rank_corr": 0.0107,
+      "rank_corr_95": [
+        -0.0422,
+        0.0724
+      ],
+      "top_minus_bottom": -0.0266,
+      "top_minus_bottom_95": [
+        -0.0364,
+        -0.0109
+      ]
+    },
+    "prices+jev": {
+      "rank_corr": 0.0702,
+      "rank_corr_95": [
+        0.008,
+        0.1271
+      ],
+      "top_minus_bottom": -0.0029,
+      "top_minus_bottom_95": [
+        -0.0173,
+        0.0115
+      ],
+      "gain_over_prices": 0.0595,
+      "gain_95": [
+        -0.001,
+        0.1162
+      ]
+    },
+    "jev guess alone": {
+      "rank_corr": 0.0646,
+      "rank_corr_95": [
+        0.0112,
+        0.1101
+      ],
+      "top_minus_bottom": -0.0037,
+      "top_minus_bottom_95": [
+        -0.0159,
+        0.0079
+      ],
+      "gain_over_prices": 0.0539,
+      "gain_95": [
+        -0.0259,
+        0.124
+      ]
+    }
+  }
+}

@@ -16,3 +16,15 @@ Jev added 0.012 to prices alone (-0.018 to 0.043). The plan needed a range above
 After the test, `reaction.py` compared Jev's answers with the price move on the news itself (`reaction.txt`). They match it: 0.26 for the direct guess, 0.18 for a better margin. So Jev reads the releases, but most of the move is over by the next day's open. This part was not in the plan.
 
 Run order: `releases.py`, `prices.py`, `download.py`, `read_jev.py`, `model.py`, `reaction.py`. `data/` is not in git.
+
+## Faster test: two minutes after the filing
+
+The plan is in `PLAN-FAST.md`. Entry is the quote two minutes after SEC acceptance, exit is the first close at least an hour later. Of 6,000 releases, 3,050 could be traded. 2,035 had a spread above 5% and 851 had no usable quote. Tested once on 1,530 releases.
+
+| Model | Rank correlation (95% range) | Top fifth minus bottom fifth, after costs |
+|---|---|---|
+| Prices only | 0.011 (-0.042 to 0.072) | -2.66% |
+| Prices and Jev | 0.070 (0.008 to 0.127) | -0.29% |
+| Jev's direct guess | 0.065 (0.011 to 0.110) | -0.37% |
+
+Jev added 0.060 to prices alone (-0.001 to 0.116). That just misses the plan's rule, a range above zero. Costs remove the gain. These releases were already used in the first test, so this is a hint to check on unseen releases and not a finding.
