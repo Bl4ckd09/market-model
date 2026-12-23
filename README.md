@@ -53,3 +53,24 @@ The plan is in `PLAN-FUNDS.md`. Ten funds, one decision a month, January 2007 to
 | SPY only | 10.6% | -55.2% | 0.64 |
 
 The rule fell less than "Hold less" over the whole period and in both halves. Its Sharpe gain has a 95% range of -0.25 to 0.34, so the second condition in the plan was not met and the rule does not pass. Averages of 6, 8 and 12 months give similar numbers. The worst falls come from very few crashes. SPY was picked knowing how well US stocks did.
+
+## Slow crypto trend rule
+
+The plan is in `PLAN-COINS.md`. Eight coins that were large at the start of 2019, one decision a week, 7 January 2019 to 20 December 2026, 0.2% cost per trade.
+
+| Plan | $10,000 became | Yearly return | Worst fall | Sharpe |
+|---|---|---|---|---|
+| Trend rule | $64,100 | 26.3% | -64.0% | 0.60 |
+| Hold less (same average amount invested, 47%) | $37,200 | 18.0% | -45.8% | 0.53 |
+| Hold all eight | $57,500 | 24.6% | -79.6% | 0.56 |
+| Bitcoin only | $116,800 | 36.2% | -76.6% | 0.74 |
+
+**It fails both conditions.** Its worst fall was larger than "Hold less", and the 95% range of its Sharpe gain is -0.24 to 0.33. Its lead came from 2019 to 2022. From 2023 on it returned 10.3% a year against 12.4% for "Hold less". The rule on Bitcoin alone fell 52.5% instead of 76.6% for a similar gain, but that was a side result and not the planned test.
+
+## Count of ideas tried
+
+1. Jev, five days after a release: no clear gain.
+2. Jev, two minutes after a release: near miss.
+3. The same on unseen releases: not confirmed.
+4. Trend rule on index funds: smaller falls, no clear gain in return for risk.
+5. Trend rule on large coins: fails.

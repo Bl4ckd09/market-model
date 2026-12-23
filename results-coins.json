@@ -1,0 +1,167 @@
+{
+ "from": "2019-01-07",
+ "to": "2026-12-20",
+ "share_invested": 0.473,
+ "all": {
+  "trend": {
+   "yearly_return": 0.2633,
+   "worst_fall": -0.6404,
+   "sharpe": 0.596,
+   "10000_became": 64119
+  },
+  "hold": {
+   "yearly_return": 0.2462,
+   "worst_fall": -0.7956,
+   "sharpe": 0.563,
+   "10000_became": 57539
+  },
+  "hold less": {
+   "yearly_return": 0.1796,
+   "worst_fall": -0.4584,
+   "sharpe": 0.534,
+   "10000_became": 37188
+  },
+  "bitcoin only": {
+   "yearly_return": 0.3623,
+   "worst_fall": -0.7663,
+   "sharpe": 0.74,
+   "10000_became": 116824
+  },
+  "bitcoin trend": {
+   "yearly_return": 0.3527,
+   "worst_fall": -0.5247,
+   "sharpe": 0.751,
+   "10000_became": 110432
+  },
+  "trend 10 weeks": {
+   "yearly_return": 0.3061,
+   "worst_fall": -0.5378,
+   "sharpe": 0.658,
+   "10000_became": 83590
+  },
+  "trend 15 weeks": {
+   "yearly_return": 0.2292,
+   "worst_fall": -0.6658,
+   "sharpe": 0.544,
+   "10000_became": 51602
+  },
+  "trend 30 weeks": {
+   "yearly_return": 0.2169,
+   "worst_fall": -0.6008,
+   "sharpe": 0.526,
+   "10000_became": 47638
+  },
+  "trend, 0.5% cost": {
+   "yearly_return": 0.2402,
+   "worst_fall": -0.6491,
+   "sharpe": 0.564,
+   "10000_became": 55375
+  },
+  "hold less, 0.5% cost": {
+   "yearly_return": 0.1746,
+   "worst_fall": -0.4623,
+   "sharpe": 0.523,
+   "10000_became": 35956
+  }
+ },
+ "first half": {
+  "trend": {
+   "yearly_return": 0.4456,
+   "worst_fall": -0.6404,
+   "sharpe": 0.862
+  },
+  "hold": {
+   "yearly_return": 0.3204,
+   "worst_fall": -0.7956,
+   "sharpe": 0.691
+  },
+  "hold less": {
+   "yearly_return": 0.2369,
+   "worst_fall": -0.4584,
+   "sharpe": 0.691
+  },
+  "bitcoin only": {
+   "yearly_return": 0.4307,
+   "worst_fall": -0.7663,
+   "sharpe": 0.819
+  }
+ },
+ "second half": {
+  "trend": {
+   "yearly_return": 0.1032,
+   "worst_fall": -0.4943,
+   "sharpe": 0.298
+  },
+  "hold": {
+   "yearly_return": 0.173,
+   "worst_fall": -0.6971,
+   "sharpe": 0.423
+  },
+  "hold less": {
+   "yearly_return": 0.1236,
+   "worst_fall": -0.4059,
+   "sharpe": 0.354
+  },
+  "bitcoin only": {
+   "yearly_return": 0.2957,
+   "worst_fall": -0.6544,
+   "sharpe": 0.657
+  }
+ },
+ "sharpe_gain_over_hold_less_95": [
+  -0.238,
+  0.332
+ ],
+ "falls_less": false,
+ "rule_helps": false,
+ "years": {
+  "2019": {
+   "trend": 0.16,
+   "hold": -0.169,
+   "hold less": -0.037,
+   "bitcoin only": 0.81
+  },
+  "2020": {
+   "trend": 0.846,
+   "hold": 2.074,
+   "hold less": 0.868,
+   "bitcoin only": 3.02
+  },
+  "2021": {
+   "trend": 1.659,
+   "hold": 2.097,
+   "hold less": 0.906,
+   "bitcoin only": 0.598
+  },
+  "2022": {
+   "trend": -0.238,
+   "hold": -0.618,
+   "hold less": -0.32,
+   "bitcoin only": -0.642
+  },
+  "2023": {
+   "trend": 0.356,
+   "hold": 0.834,
+   "hold less": 0.358,
+   "bitcoin only": 1.556
+  },
+  "2024": {
+   "trend": 0.577,
+   "hold": 1.117,
+   "hold less": 0.53,
+   "bitcoin only": 1.213
+  },
+  "2025": {
+   "trend": -0.108,
+   "hold": -0.163,
+   "hold less": -0.043,
+   "bitcoin only": -0.063
+  },
+  "2026": {
+   "trend": -0.225,
+   "hold": -0.414,
+   "hold less": -0.198,
+   "bitcoin only": -0.47
+  }
+ }
+}
