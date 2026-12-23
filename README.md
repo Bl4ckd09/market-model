@@ -1,76 +1,91 @@
 # market-model
 
-Does Jev's reading of an earnings release help predict the stock over the next five trading days? The plan was fixed first, in `PLAN.md`.
+I wanted to know if an AI model that reads earnings releases could help predict stock moves. Then I tried two simple trend rules. For each of the five tests I wrote the rules down first and scored the test data once.
 
-**Answer: no clear help.** 5,997 US releases, trained on January 2025 to January 2026, tested once on 3,011 releases from 27 January to 11 December 2026.
+No test fully passed its own rules. The most useful result is a monthly trend rule on index funds. Its worst fall was 11%, against 25% for holding the same average amount.
 
-| Model | Rank correlation (95% range) | Top fifth minus bottom fifth, after costs |
+| Test | Passed? | Result |
 |---|---|---|
-| Prices only | 0.010 (-0.038 to 0.055) | -0.84% |
-| Prices and word counts | -0.059 (-0.094 to -0.023) | -1.51% |
-| Prices and Jev | 0.022 (-0.019 to 0.054) | -0.78% |
-| Jev's direct guess | 0.018 (-0.039 to 0.068) | +0.01% |
+| 1. AI reads the release, trade the next morning ([plan](PLAN.md)) | No | No clear gain over prices alone |
+| 2. Same, two minutes after the filing ([plan](PLAN-FAST.md)) | Near miss | Gain of 0.060, range -0.001 to 0.116 |
+| 3. Test 2 again on unseen releases ([plan](PLAN-CONFIRM.md)) | No | Gain of 0.021, range -0.018 to 0.054 |
+| 4. Monthly trend rule, ten index funds ([plan](PLAN-FUNDS.md)) | Half | Smaller falls, but no clear gain in return for risk |
+| 5. Weekly trend rule, eight large coins ([plan](PLAN-COINS.md)) | No | A bigger worst fall than holding less |
 
-Jev added 0.012 to prices alone (-0.018 to 0.043). The plan needed a range above zero.
+A gain is the rise in rank correlation between prediction and result, where 0 means no link. Every range is a 95% range.
 
-After the test, `reaction.py` compared Jev's answers with the price move on the news itself (`reaction.txt`). They match it: 0.26 for the direct guess, 0.18 for a better margin. So Jev reads the releases, but most of the move is over by the next day's open. This part was not in the plan.
+This is a research project, not financial advice. No real money was traded.
 
-Run order: `releases.py`, `prices.py`, `download.py`, `read_jev.py`, `model.py`, `reaction.py`. `data/` is not in git.
+## Tests 1 to 3: reading earnings releases
 
-## Faster test: two minutes after the filing
+[Jev](https://docs.typesafe.ai) answers yes or no questions about a text with a probability. I asked it 21 questions about each of 13,154 US earnings releases from 2025 and 2026, such as "Does the company lower its own outlook?" A small model then predicted whether the stock would beat the S&P 500 fund SPY, with and without those answers. Training used the older releases and testing used the newer ones.
 
-The plan is in `PLAN-FAST.md`. Entry is the quote two minutes after SEC acceptance, exit is the first close at least an hour later. Of 6,000 releases, 3,050 could be traded. 2,035 had a spread above 5% and 851 had no usable quote. Tested once on 1,530 releases.
+| Test | Releases tested | Prices only | Prices and Jev | Best fifth minus worst fifth, after costs |
+|---|---|---|---|---|
+| 1. Next morning, five days | 3,011 | 0.010 | 0.022 | -0.78% |
+| 2. Two minutes after filing, to a close | 1,530 | 0.011 | 0.070 | -0.29% |
+| 3. Same as 2, unseen releases | 3,557 | 0.045 | 0.065 | -0.62% |
 
-| Model | Rank correlation (95% range) | Top fifth minus bottom fifth, after costs |
-|---|---|---|
-| Prices only | 0.011 (-0.042 to 0.072) | -2.66% |
-| Prices and Jev | 0.070 (0.008 to 0.127) | -0.29% |
-| Jev's direct guess | 0.065 (0.011 to 0.110) | -0.37% |
+Jev reads the news well. Across all releases in test 1, its direct guess had a 0.26 correlation with the price move when the news came out ([reaction.txt](reaction.txt)). I looked at this after the test, so it was not planned. Most of that move was over by the next morning.
 
-Jev added 0.060 to prices alone (-0.001 to 0.116). That just misses the plan's rule, a range above zero. Costs remove the gain. These releases were already used in the first test, so this is a hint to check on unseen releases and not a finding.
+Trading costs were the second problem. In test 2 the best fifth beat the worst by 1.84% before costs, and costs took about 2.1%. About half of the releases could not be traded at all two minutes after the filing, mostly because the gap between the buy and sell price was above 5%.
 
-## Confirmation on unseen releases
+## Test 4: index funds
 
-The plan is in `PLAN-CONFIRM.md`. Both two-minute models were kept as they were and scored once on 3,557 tradable releases from 28 January to 11 December 2026 that were not in the first sample.
+At each month end, the rule holds a fund only if its price is above its 10-month average. Mebane Faber published it in 2007, and I tuned nothing. The test runs from January 2007 to November 2026 with a 0.05% cost per trade.
 
-| Model | Rank correlation (95% range) | Top fifth minus bottom fifth, after costs |
-|---|---|---|
-| Prices only | 0.045 (0.011 to 0.078) | -1.03% |
-| Prices and Jev | 0.065 (0.026 to 0.101) | -0.62% |
-| Jev's direct guess | 0.066 (0.023 to 0.100) | +0.27% (-1.07% to +1.26%) |
+| Plan | $10,000 became | Per year | Worst fall | Sharpe ratio |
+|---|---|---|---|---|
+| Trend rule | $25,500 | 4.8% | -10.8% | 0.56 |
+| Hold less (same average amount invested) | $26,000 | 4.9% | -25.2% | 0.48 |
+| Hold all ten funds | $34,100 | 6.4% | -36.2% | 0.48 |
+| SPY only | $74,300 | 10.6% | -55.2% | 0.64 |
 
-Jev added 0.021 to prices alone (-0.018 to 0.054). **The near miss was not confirmed.** Jev's answers do have a weak link with the next move, about 0.065 in both two-minute tests. It is not clearly more than prices already give, and no model shows a clear profit after costs. The months are the same as in the first test, and Jev may remember some of the releases.
+The Sharpe ratio is return per unit of risk. The rule's gain in it has a range of -0.25 to 0.34, so it could be luck. Holding SPY made far more money, with a much deeper fall.
 
-## Index fund trend rule
+## Test 5: large coins
 
-The plan is in `PLAN-FUNDS.md`. Ten funds, one decision a month, January 2007 to November 2026, 0.05% cost per trade. The rule was published in 2007 and nothing was tuned.
+This is the same idea with a 20-week average, on eight coins that were large at the start of 2019. It runs from January 2019 to December 2026 with a 0.2% cost per trade.
 
-| Plan | Yearly return | Worst fall | Return per unit of risk (Sharpe) |
-|---|---|---|---|
-| Trend rule | 4.8% | -10.8% | 0.56 |
-| Hold less (same average amount invested, 67%) | 4.9% | -25.2% | 0.48 |
-| Hold all ten | 6.4% | -36.2% | 0.48 |
-| SPY only | 10.6% | -55.2% | 0.64 |
-
-The rule fell less than "Hold less" over the whole period and in both halves. Its Sharpe gain has a 95% range of -0.25 to 0.34, so the second condition in the plan was not met and the rule does not pass. Averages of 6, 8 and 12 months give similar numbers. The worst falls come from very few crashes. SPY was picked knowing how well US stocks did.
-
-## Slow crypto trend rule
-
-The plan is in `PLAN-COINS.md`. Eight coins that were large at the start of 2019, one decision a week, 7 January 2019 to 20 December 2026, 0.2% cost per trade.
-
-| Plan | $10,000 became | Yearly return | Worst fall | Sharpe |
+| Plan | $10,000 became | Per year | Worst fall | Sharpe ratio |
 |---|---|---|---|---|
 | Trend rule | $64,100 | 26.3% | -64.0% | 0.60 |
-| Hold less (same average amount invested, 47%) | $37,200 | 18.0% | -45.8% | 0.53 |
-| Hold all eight | $57,500 | 24.6% | -79.6% | 0.56 |
+| Hold less (same average amount invested) | $37,200 | 18.0% | -45.8% | 0.53 |
+| Hold all eight coins | $57,500 | 24.6% | -79.6% | 0.56 |
 | Bitcoin only | $116,800 | 36.2% | -76.6% | 0.74 |
 
-**It fails both conditions.** Its worst fall was larger than "Hold less", and the 95% range of its Sharpe gain is -0.24 to 0.33. Its lead came from 2019 to 2022. From 2023 on it returned 10.3% a year against 12.4% for "Hold less". The rule on Bitcoin alone fell 52.5% instead of 76.6% for a similar gain, but that was a side result and not the planned test.
+The rule's lead came before 2023. After that it returned 10.3% a year, against 12.4% for holding less.
 
-## Count of ideas tried
+## Limits
 
-1. Jev, five days after a release: no clear gain.
-2. Jev, two minutes after a release: near miss.
-3. The same on unseen releases: not confirmed.
-4. Trend rule on index funds: smaller falls, no clear gain in return for risk.
-5. Trend rule on large coins: fails.
+- Jev may have seen some releases, and what happened next, in its training. Only releases from after its training can rule that out.
+- Tests 1 and 2 share releases. Tests 2 and 3 cover the same months.
+- Yahoo had no prices for 4.5% of the releases. Some of those companies have probably closed or been bought, which can flatter results.
+- The funds in test 4 all survived to today. The coins in test 5 were picked from memory of early 2019, not from a dated list.
+- I tried Jev's questions on 20 releases before writing the first plan. I did not look at any returns then.
+- In test 3, I left out 16 releases that overlapped the training period. I made that change before scoring, and the plan records it.
+- The plans were committed before each result, but the commit dates come from my own computer.
+
+## Run it
+
+You need Python 3.12 and [uv](https://docs.astral.sh/uv/). Run the tests with `uv run pytest`.
+
+Tests 4 and 5 need no keys and take under a minute:
+
+```
+mkdir -p data
+uv run python funds.py
+uv run python coins.py
+```
+
+Tests 1 to 3 need `SEC_CONTACT` (a name and email, as the SEC asks), `TYPESAFE_API_KEY`, and a free Alpaca key for tests 2 and 3. The downloads take about two hours, and Jev cost about $3.
+
+| Test | Commands, in order |
+|---|---|
+| 1 | `releases.py`, `prices.py`, `download.py`, `read_jev.py`, `model.py`, `reaction.py` |
+| 2 | `times.py`, `quotes.py`, `fast.py` |
+| 3 | `confirm.py fetch`, `read_jev.py`, `confirm.py score` |
+
+The scoring scripts for tests 1 to 3 stop if a result file already exists. Move `results.json`, `results-fast.json` or `results-confirm.json` away to score again.
+
+The release texts and price data are not included, because I may not have the right to share them. New downloads can differ a little from mine, since Yahoo adjusts old prices over time.
