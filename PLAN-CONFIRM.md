@@ -15,3 +15,5 @@ Written on 23 December 2026, after the two-minute test and before any of these r
 **Known limits.** The weeks are the same as in the first test, so this is not a new market period. Jev may remember some releases. Only releases filed after today can rule that out.
 
 Scored once.
+
+**Change made on 24 December 2026, before scoring.** The last training trade ends on 27 January 2026, so the 16 tradable releases filed that day are left out. The test starts on 28 January, as in the two-minute test.
