@@ -40,3 +40,16 @@ The plan is in `PLAN-CONFIRM.md`. Both two-minute models were kept as they were 
 | Jev's direct guess | 0.066 (0.023 to 0.100) | +0.27% (-1.07% to +1.26%) |
 
 Jev added 0.021 to prices alone (-0.018 to 0.054). **The near miss was not confirmed.** Jev's answers do have a weak link with the next move, about 0.065 in both two-minute tests. It is not clearly more than prices already give, and no model shows a clear profit after costs. The months are the same as in the first test, and Jev may remember some of the releases.
+
+## Index fund trend rule
+
+The plan is in `PLAN-FUNDS.md`. Ten funds, one decision a month, January 2007 to November 2026, 0.05% cost per trade. The rule was published in 2007 and nothing was tuned.
+
+| Plan | Yearly return | Worst fall | Return per unit of risk (Sharpe) |
+|---|---|---|---|
+| Trend rule | 4.8% | -10.8% | 0.56 |
+| Hold less (same average amount invested, 67%) | 4.9% | -25.2% | 0.48 |
+| Hold all ten | 6.4% | -36.2% | 0.48 |
+| SPY only | 10.6% | -55.2% | 0.64 |
+
+The rule fell less than "Hold less" over the whole period and in both halves. Its Sharpe gain has a 95% range of -0.25 to 0.34, so the second condition in the plan was not met and the rule does not pass. Averages of 6, 8 and 12 months give similar numbers. The worst falls come from very few crashes. SPY was picked knowing how well US stocks did.

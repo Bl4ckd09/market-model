@@ -1,0 +1,214 @@
+{
+ "from": "2007-01-03",
+ "to": "2026-11-30",
+ "share_invested": 0.666,
+ "all": {
+  "trend": {
+   "yearly_return": 0.0481,
+   "worst_fall": -0.1078,
+   "sharpe": 0.555
+  },
+  "hold": {
+   "yearly_return": 0.0636,
+   "worst_fall": -0.3623,
+   "sharpe": 0.479
+  },
+  "hold less": {
+   "yearly_return": 0.0491,
+   "worst_fall": -0.252,
+   "sharpe": 0.482
+  },
+  "SPY only": {
+   "yearly_return": 0.106,
+   "worst_fall": -0.5519,
+   "sharpe": 0.635
+  },
+  "trend 6 months": {
+   "yearly_return": 0.0491,
+   "worst_fall": -0.0991,
+   "sharpe": 0.582
+  },
+  "trend 8 months": {
+   "yearly_return": 0.0481,
+   "worst_fall": -0.1212,
+   "sharpe": 0.548
+  },
+  "trend 12 months": {
+   "yearly_return": 0.0466,
+   "worst_fall": -0.1015,
+   "sharpe": 0.542
+  }
+ },
+ "first half": {
+  "trend": {
+   "yearly_return": 0.0386,
+   "worst_fall": -0.1078,
+   "sharpe": 0.549
+  },
+  "hold": {
+   "yearly_return": 0.053,
+   "worst_fall": -0.3623,
+   "sharpe": 0.453
+  },
+  "hold less": {
+   "yearly_return": 0.0393,
+   "worst_fall": -0.252,
+   "sharpe": 0.458
+  },
+  "SPY only": {
+   "yearly_return": 0.069,
+   "worst_fall": -0.5519,
+   "sharpe": 0.473
+  }
+ },
+ "second half": {
+  "trend": {
+   "yearly_return": 0.0578,
+   "worst_fall": -0.0952,
+   "sharpe": 0.558
+  },
+  "hold": {
+   "yearly_return": 0.0741,
+   "worst_fall": -0.222,
+   "sharpe": 0.506
+  },
+  "hold less": {
+   "yearly_return": 0.0588,
+   "worst_fall": -0.1496,
+   "sharpe": 0.507
+  },
+  "SPY only": {
+   "yearly_return": 0.1439,
+   "worst_fall": -0.3372,
+   "sharpe": 0.794
+  }
+ },
+ "sharpe_gain_over_hold_less_95": [
+  -0.25,
+  0.337
+ ],
+ "falls_less": true,
+ "rule_helps": false,
+ "years": {
+  "2007": {
+   "trend": 0.1157,
+   "hold": 0.115,
+   "hold less": 0.0912,
+   "SPY only": 0.0533
+  },
+  "2008": {
+   "trend": -0.0235,
+   "hold": -0.1803,
+   "hold less": -0.1137,
+   "SPY only": -0.368
+  },
+  "2009": {
+   "trend": 0.133,
+   "hold": 0.2039,
+   "hold less": 0.1381,
+   "SPY only": 0.2635
+  },
+  "2010": {
+   "trend": 0.068,
+   "hold": 0.1728,
+   "hold less": 0.1143,
+   "SPY only": 0.1506
+  },
+  "2011": {
+   "trend": 0.0177,
+   "hold": 0.0473,
+   "hold less": 0.033,
+   "SPY only": 0.0189
+  },
+  "2012": {
+   "trend": 0.0066,
+   "hold": 0.1211,
+   "hold less": 0.0804,
+   "SPY only": 0.1599
+  },
+  "2013": {
+   "trend": 0.053,
+   "hold": 0.022,
+   "hold less": 0.0152,
+   "SPY only": 0.3231
+  },
+  "2014": {
+   "trend": 0.0223,
+   "hold": 0.0465,
+   "hold less": 0.0314,
+   "SPY only": 0.1346
+  },
+  "2015": {
+   "trend": -0.0415,
+   "hold": -0.0551,
+   "hold less": -0.0363,
+   "SPY only": 0.0123
+  },
+  "2016": {
+   "trend": 0.0476,
+   "hold": 0.0947,
+   "hold less": 0.0639,
+   "SPY only": 0.12
+  },
+  "2017": {
+   "trend": 0.1029,
+   "hold": 0.1377,
+   "hold less": 0.0932,
+   "SPY only": 0.2171
+  },
+  "2018": {
+   "trend": -0.0182,
+   "hold": -0.0647,
+   "hold less": -0.0369,
+   "SPY only": -0.0457
+  },
+  "2019": {
+   "trend": 0.0788,
+   "hold": 0.1993,
+   "hold less": 0.1373,
+   "SPY only": 0.3122
+  },
+  "2020": {
+   "trend": 0.1084,
+   "hold": 0.1309,
+   "hold less": 0.0913,
+   "SPY only": 0.1833
+  },
+  "2021": {
+   "trend": 0.0959,
+   "hold": 0.113,
+   "hold less": 0.0746,
+   "SPY only": 0.2873
+  },
+  "2022": {
+   "trend": -0.0472,
+   "hold": -0.1473,
+   "hold less": -0.0929,
+   "SPY only": -0.1818
+  },
+  "2023": {
+   "trend": -0.0057,
+   "hold": 0.1066,
+   "hold less": 0.09,
+   "SPY only": 0.2618
+  },
+  "2024": {
+   "trend": 0.0645,
+   "hold": 0.0722,
+   "hold less": 0.0658,
+   "SPY only": 0.2489
+  },
+  "2025": {
+   "trend": 0.1511,
+   "hold": 0.1835,
+   "hold less": 0.1345,
+   "SPY only": 0.1772
+  },
+  "2026": {
+   "trend": 0.0605,
+   "hold": 0.059,
+   "hold less": 0.0518,
+   "SPY only": 0.0832
+  }
+ }
+}
