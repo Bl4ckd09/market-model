@@ -20,7 +20,7 @@ This is a research project, not financial advice. No real money was traded.
 
 [Jev](https://docs.typesafe.ai) answers yes or no questions about a text with a probability. I asked it 21 questions about each of 13,154 US earnings releases from 2025 and 2026, such as "Does the company lower its own outlook?" A small model then predicted whether the stock would beat the S&P 500 fund SPY, with and without those answers. Training used the older releases and testing used the newer ones.
 
-| Test | Releases tested | Prices only | Prices and Jev | Best fifth minus worst fifth, after costs |
+| Test | Releases tested | Prices only | Prices and Jev | Prices and Jev: best fifth minus worst, after costs |
 |---|---|---|---|---|
 | 1. Next morning, five days | 3,011 | 0.010 | 0.022 | -0.78% |
 | 2. Two minutes after filing, to a close | 1,530 | 0.011 | 0.070 | -0.29% |
