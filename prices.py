@@ -6,6 +6,7 @@ from trade import features
 
 DATA = pathlib.Path(__file__).parent / "data"
 SAMPLE = 6000
+CONFIRM_FROM = "2026-01-27"  # first day of the test half
 
 
 def fetch(ticker):
@@ -65,6 +66,8 @@ if __name__ == "__main__":
     random.Random(1606).shuffle(usable)
     sample = sorted(usable[:SAMPLE], key=lambda r: (r["date"], r["id"]))
     (DATA / "sample.json").write_text(json.dumps(sample))
+    unseen = sorted((r for r in usable[SAMPLE:] if r["date"] >= CONFIRM_FROM), key=lambda r: (r["date"], r["id"]))
+    (DATA / "sample-confirm.json").write_text(json.dumps(unseen))  # see PLAN-CONFIRM.md
     count |= {"usable": len(usable), "sample": len(sample)}
     (DATA / "counts.json").write_text(json.dumps(count))
     print(count)

@@ -47,13 +47,13 @@ def build_row(r, accepted, quote, book, spy, spy_minutes, raw):
                     "y": adjusted[exit_day] / entry - market(close_of(exit_day)) / start}
 
 
-def load():
+def load(name=""):
     read = lambda name: json.loads((DATA / name).read_text())
-    times, daily, minutes, spy = read("times.json"), read("daily_raw.json"), read("spy_minutes.json"), history("SPY")
+    times, daily, minutes, spy = read(f"times{name}.json"), read(f"daily_raw{name}.json"), read("spy_minutes.json"), history("SPY")
     minutes = ([moment(t).timestamp() + 60 for t, _ in minutes], [c for _, c in minutes])
     daily = {s: {t[:10]: c for t, c in b} for s, b in daily.items()}
     rows, dropped = [], collections.Counter()
-    for r in read("sample.json"):
+    for r in read(f"sample{name}.json"):
         answers, quote = DATA / "jev" / f"{r['id']}.json", DATA / "quotes" / f"{r['id']}.json"
         if not answers.exists() or r["id"] not in times:
             dropped["no Jev answer or no time"] += 1
@@ -67,8 +67,7 @@ def load():
     return sorted(rows, key=lambda r: r["date"]), dict(dropped)
 
 
-def evaluate(rows, questions):
-    train, test = split(rows)
+def evaluate(train, test, questions):
     asked, chosen, predictions = [q for q in questions if q != "direct_guess"], {}, {}
     for name, columns in (("prices", COLUMNS), ("prices+jev", COLUMNS + asked)):
         predictions[name], best, cv = fit_predict(train, test, columns)
@@ -88,6 +87,6 @@ if __name__ == "__main__":
         for c in ("move", "gap", "open_now", "cost", "y"):
             print(c, np.round(np.quantile([r[c] for r in train], [0, 0.01, 0.5, 0.99, 1]), 4))
         sys.exit()
-    report = {"left_out": dropped} | evaluate(rows, json.loads((DATA.parent / "questions.json").read_text()))
+    report = {"left_out": dropped} | evaluate(*split(rows), json.loads((DATA.parent / "questions.json").read_text()))
     out.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))

@@ -55,13 +55,15 @@ def quote(job):
         out.write_text(json.dumps(((page or {}).get("quotes") or [None])[0]))
 
 
-if __name__ == "__main__":
-    KEYS |= {"APCA-API-KEY-ID": os.environ.get("APCA_API_KEY_ID") or getpass.getpass("Alpaca key ID (hidden): ").strip(),
-             "APCA-API-SECRET-KEY": os.environ.get("APCA_API_SECRET_KEY") or getpass.getpass("Alpaca secret key (hidden): ").strip()}
+def login():
+    KEYS.update({"APCA-API-KEY-ID": os.environ.get("APCA_API_KEY_ID") or getpass.getpass("Alpaca key ID (hidden): ").strip(),
+             "APCA-API-SECRET-KEY": os.environ.get("APCA_API_SECRET_KEY") or getpass.getpass("Alpaca secret key (hidden): ").strip()})
     test = get("SPY/quotes", start="2025-02-03T21:00:00Z", end="2025-02-03T21:05:00Z", sort="desc", limit=1)
     print("keys work, SPY test quote:", test["quotes"][0]["bp"], test["quotes"][0]["ap"], flush=True)
+
+
+def main(sample, times, name=""):
     (DATA / "quotes").mkdir(exist_ok=True)
-    sample, times = json.loads((DATA / "sample.json").read_text()), json.loads((DATA / "times.json").read_text())
     days = [b[0] for b in load("SPY")]
     plans = [(r, schedule(times[r["id"]], days)) for r in sample if r["id"] in times]
     jobs = [(r, p["enter"]) for r, p in plans if p]
@@ -69,14 +71,19 @@ if __name__ == "__main__":
     if not (DATA / "spy_minutes.json").exists():
         (DATA / "spy_minutes.json").write_text(json.dumps(bars("SPY", timeframe="1Min", **span)["SPY"]))
         print("SPY minutes saved", flush=True)
-    if not (DATA / "daily_raw.json").exists():
+    if not (DATA / f"daily_raw{name}.json").exists():
         names, daily = sorted({r["ticker"] for r, _ in jobs}), {}
         for i in range(0, len(names), 100):
             daily |= bars(",".join(names[i:i + 100]), timeframe="1Day", **span)
-        (DATA / "daily_raw.json").write_text(json.dumps(daily))
+        (DATA / f"daily_raw{name}.json").write_text(json.dumps(daily))
         print("daily closes saved for", len(daily), "stocks", flush=True)
     with ThreadPoolExecutor(6) as pool:
         for n, _ in enumerate(pool.map(quote, jobs), 1):
             if n % 500 == 0:
                 print(f"{n} of {len(jobs)} quotes", flush=True)
     print(f"done: {len(jobs)} quotes")
+
+
+if __name__ == "__main__":
+    login()
+    main(json.loads((DATA / "sample.json").read_text()), json.loads((DATA / "times.json").read_text()))

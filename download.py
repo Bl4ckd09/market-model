@@ -35,14 +35,18 @@ def get(row):
             time.sleep(wait)
 
 
-if __name__ == "__main__":
-    if not os.environ.get("SEC_CONTACT"):
-        sys.exit("Set SEC_CONTACT first.")
+def main(rows):
     (DATA / "text").mkdir(parents=True, exist_ok=True)
-    rows, ok = json.loads((DATA / "sample.json").read_text()), 0
+    ok = 0
     with ThreadPoolExecutor(6) as pool:
         for n, good in enumerate(pool.map(get, rows), 1):
             ok += good
             if n % 500 == 0:
                 print(f"{n} of {len(rows)}", flush=True)
     print(f"{ok} of {len(rows)} releases saved")
+
+
+if __name__ == "__main__":
+    if not os.environ.get("SEC_CONTACT"):
+        sys.exit("Set SEC_CONTACT first.")
+    main(json.loads((DATA / "sample.json").read_text()))
