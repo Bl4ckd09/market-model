@@ -28,3 +28,15 @@ The plan is in `PLAN-FAST.md`. Entry is the quote two minutes after SEC acceptan
 | Jev's direct guess | 0.065 (0.011 to 0.110) | -0.37% |
 
 Jev added 0.060 to prices alone (-0.001 to 0.116). That just misses the plan's rule, a range above zero. Costs remove the gain. These releases were already used in the first test, so this is a hint to check on unseen releases and not a finding.
+
+## Confirmation on unseen releases
+
+The plan is in `PLAN-CONFIRM.md`. Both two-minute models were kept as they were and scored once on 3,557 tradable releases from 28 January to 11 December 2026 that were not in the first sample.
+
+| Model | Rank correlation (95% range) | Top fifth minus bottom fifth, after costs |
+|---|---|---|
+| Prices only | 0.045 (0.011 to 0.078) | -1.03% |
+| Prices and Jev | 0.065 (0.026 to 0.101) | -0.62% |
+| Jev's direct guess | 0.066 (0.023 to 0.100) | +0.27% (-1.07% to +1.26%) |
+
+Jev added 0.021 to prices alone (-0.018 to 0.054). **The near miss was not confirmed.** Jev's answers do have a weak link with the next move, about 0.065 in both two-minute tests. It is not clearly more than prices already give, and no model shows a clear profit after costs. The months are the same as in the first test, and Jev may remember some of the releases.
