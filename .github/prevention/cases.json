@@ -1,0 +1,18 @@
+[
+  {
+    "probe": "market.py",
+    "files": [
+      "model.py"
+    ],
+    "expected": {
+      "both_legs_pay_cost": true,
+      "matches_daily_quintiles": true
+    },
+    "advisory": [
+      "matches_daily_quintiles"
+    ],
+    "debt": {},
+    "control": "both_legs_pay_cost",
+    "rejected": false
+  }
+]
