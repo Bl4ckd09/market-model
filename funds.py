@@ -44,14 +44,33 @@ def trend_weights(days, prices, months=10):
     return out
 
 
-def simulate(prices, cash, weights, cost=COST):
+def matched_weights(trend, hold):
+    """Match exposure averaged through the signal known before each trade."""
+    cumulative = 0.
+    targets = {}
+    for count, i in enumerate(sorted(trend), 1):
+        cumulative += float(trend[i].sum())
+        targets[i] = hold[i] * (cumulative / count)
+    return targets
+
+
+def simulate(prices, cash, weights, cost=COST, *, exits=None):
     """Daily value of 1 unit of money. weights is {day index: target weights}, traded at that day's close."""
     first = min(weights)
     value, held, spare = [], np.zeros(prices.shape[1]), 1.0
+    retired = np.zeros(prices.shape[1], dtype=bool)
     for i in range(first, len(prices)):
         if i > first:
             held, spare = held * prices[i] / prices[i - 1], spare * (1 + cash[i])
+        if exits and i in exits:
+            # A scheduled liquidation can fall between normal rebalances.
+            cols = exits[i]
+            spare += held[cols].sum() * (1 - cost)
+            held[cols] = 0.
+            retired[cols] = True
         if i in weights:
+            if exits and np.any(weights[i][retired]):
+                raise ValueError("target includes a retired asset")
             total = held.sum() + spare
             total -= cost * np.abs(weights[i] * total - held).sum()
             held = weights[i] * total
@@ -93,13 +112,14 @@ def run(days, prices, cash):
     keep = lambda w: {i: x for i, x in w.items() if i >= first}
     trend = keep(trend_weights(days, prices))
     n, share = prices.shape[1], float(np.mean([w.sum() for w in trend.values()]))
-    plans = {"trend": trend, "hold": {i: np.full(n, 1 / n) for i in trend}, "hold less": {i: np.full(n, share / n) for i in trend},
+    hold = {i: np.full(n, 1 / n) for i in trend}
+    plans = {"trend": trend, "hold": hold, "hold less": matched_weights(trend, hold),
              "SPY only": {i: np.eye(n)[0] for i in trend}}
     plans |= {f"trend {m} months": {i: w for i, w in trend_weights(days, prices, m).items() if i in trend} for m in (6, 8, 12)}
     values = {k: simulate(prices, cash, w) for k, w in plans.items()}
     bills, d = simulate(prices, cash, {i: np.zeros(n) for i in trend}), days[min(trend):]
     halves = {"first half": [i for i, x in enumerate(d) if x <= MIDDLE], "second half": [i for i, x in enumerate(d) if x > MIDDLE]}
-    report = {"from": d[0], "to": d[-1], "share_invested": round(share, 3), "all": {k: summary(d[-len(v):], v, bills[-len(v):]) for k, v in values.items()}}  # the 12-month rule starts a month late
+    report = {"control": "expanding_exposure", "from": d[0], "to": d[-1], "share_invested": round(share, 3), "all": {k: summary(d[-len(v):], v, bills[-len(v):]) for k, v in values.items()}}  # the 12-month rule starts a month late
     for name, i in halves.items():
         report[name] = {k: summary([d[x] for x in i], values[k][i], bills[i]) for k in ("trend", "hold", "hold less", "SPY only")}
     excess = {k: by_month(d, values[k]) - by_month(d, bills) for k in ("trend", "hold less")}
@@ -126,5 +146,5 @@ if __name__ == "__main__":
         print("gaps over 4 days", gaps)
     else:
         report = run(days, prices, cash)
-        (HERE / "results-funds.json").write_text(json.dumps(report, indent=1) + "\n")
+        (HERE / "results-funds-expanding.json").write_text(json.dumps(report, indent=1) + "\n")
         print(json.dumps(report))

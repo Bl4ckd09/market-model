@@ -36,6 +36,18 @@ Jev reads the news well. Across all releases in test 1, its direct guess had a 0
 
 Trading costs were the second problem. In test 2 the best fifth beat the worst by 1.84% before costs, and costs took about 2.1%. About half of the releases could not be traded at all two minutes after the filing, mostly because the gap between the buy and sell price was above 5%.
 
+## How to read tests 4 and 5
+
+The tables below and the summary above describe the original runs. The
+"Hold less" comparison set its allocation using the trend rule's average
+exposure over the entire test. That average was only available at the end.
+
+The revised comparison averages exposure from the first signal through the
+latest signal known before each trade. It starts with the first signal's
+exposure. The full period average in `share_invested` is descriptive only.
+This changes the comparison specified in the original plans. New runs write
+`results-funds-expanding.json` and `results-coins-expanding.json` separately.
+
 ## Test 4: index funds
 
 At each month end, the rule holds a fund only if its price is above its 10-month average. Mebane Faber published it in 2007, and I tuned nothing. The test runs from January 2007 to November 2026 with a 0.05% cost per trade.
@@ -50,6 +62,14 @@ At each month end, the rule holds a fund only if its price is above its 10-month
 The Sharpe ratio is return per unit of risk. The rule's gain in it has a range of -0.25 to 0.34, so it could be luck. Holding SPY made far more money, with a much deeper fall.
 
 ## Test 5: large coins
+
+The original simulation used a partial EOS bar for a Monday close and carried
+its value into the next week. [Binance announced on May 14](https://www.binance.com/en-BH/support/announcement/detail/1e89a9ca957c4b0ca7502e60b993e201)
+that EOS spot trading would end at 03:00 UTC on May 26, 2025. The revised
+simulation assumes a sale at the last full UTC close on May 25, charges the
+sale fee and keeps the proceeds in cash until Monday's rebalance. It does
+not model conversion to Vaulta. Unexplained gaps in daily coin prices stop
+the run.
 
 This is the same idea with a 20-week average, on eight coins that were large at the start of 2019. It runs from January 2019 to December 2026 with a 0.2% cost per trade.
 
