@@ -6,13 +6,11 @@
     ],
     "expected": {
       "both_legs_pay_cost": true,
-      "matches_daily_quintiles": true
+      "decisions_use_past_only": true
     },
-    "advisory": [
-      "matches_daily_quintiles"
-    ],
+    "advisory": [],
     "debt": {},
-    "control": "both_legs_pay_cost",
+    "control": "decisions_use_past_only",
     "rejected": false
   }
 ]

@@ -1,8 +1,9 @@
-"""Trains on the older half, scores the newer half once. See PLAN.md."""
+"""Uses the original date boundary and prior entry days for signal thresholds. See PLAN.md."""
 import datetime as dt, gzip, json, pathlib, sys
 
 import numpy as np
 from scipy.stats import spearmanr
+from prices import CONFIRM_FROM
 from sklearn.decomposition import TruncatedSVD
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -18,10 +19,10 @@ CANDIDATES = [("ridge", a) for a in (10, 100, 1000, 10000)] + [("trees", leaf) f
 
 
 def split(rows):
-    """Older half trains, newer half tests. A training trade must end before the first test filing."""
-    dates = sorted(r["date"] for r in rows)
-    cut = dates[len(dates) // 2]
-    return [r for r in rows if r["exit"] < cut], [r for r in rows if r["date"] >= cut]
+    """Use the original test boundary even if a filter changes the sample."""
+    cut = CONFIRM_FROM
+    return ([r for r in rows if r["date"] < cut and r["exit"] < cut and r.get("y", 0) is not None],
+            [r for r in rows if r["date"] >= cut])
 
 
 def build(kind, setting):
@@ -61,31 +62,85 @@ def fit_predict(train, test, columns, texts=None):
     return build(*best).fit(a, ranks(y)).predict(b), best, float(np.mean(scores[best]))
 
 
-def spread(prediction, y, cost):
-    order, n = np.argsort(prediction), len(y) // 5
-    top, bottom = order[-n:], order[:n]
-    return y[top].mean() - y[bottom].mean() - cost[top].mean() - cost[bottom].mean()
+def positions(days, scores):
+    """Freeze each entry day's decisions using only strictly earlier days."""
+    scores = np.asarray(scores, float)
+    if scores.shape != (len(days),) or not np.isfinite(scores).all():
+        raise ValueError("expected one finite score per entry")
+    groups = {}
+    for i, day in enumerate(days):
+        groups.setdefault(day, []).append(i)
+    side = np.zeros(len(days), dtype=np.int8)
+    history = []
+    for day in sorted(groups):
+        idx = groups[day]
+        if len(history) >= 5:
+            lo, hi = np.quantile(history, [.2, .8])
+            side[idx] = np.where(scores[idx] > hi, 1, np.where(scores[idx] < lo, -1, 0))
+        history.extend(scores[idx])
+    return side
+
+
+def spread(scores, y, cost, *, frozen=False):
+    """For a single simultaneous cohort, or an already frozen sequence of sides."""
+    if frozen:
+        top, bottom = scores == 1, scores == -1
+    else:
+        lo, hi = np.quantile(scores, [.2, .8])
+        top, bottom = scores > hi, scores < lo
+    if not top.any() or not bottom.any() or not np.isfinite(y[top | bottom]).all():
+        return None
+    return float(y[top].mean() - y[bottom].mean() - cost[top].mean() - cost[bottom].mean())
 
 
 def ranges(test, predictions, draws=2000):
-    """95% ranges that redraw whole filing weeks, for each model and for each model minus prices alone."""
-    y, cost = np.array([r["y"] for r in test]), np.array([r.get("cost", COST) for r in test])
+    """Resample whole weeks with decisions fixed before the first draw."""
+    y = np.array([r["y"] for r in test], float)
+    cost = np.array([r.get("cost", COST) for r in test])
+    days = [r.get("entry", r["date"]) for r in test]
+    sides = {k: positions(days, p) for k, p in predictions.items()}
     weeks = {}
-    for i, r in enumerate(test):
-        weeks.setdefault(dt.date.fromisoformat(r["date"]).isocalendar()[:2], []).append(i)
-    weeks, rng, out = [np.array(w) for w in weeks.values()], np.random.default_rng(1606), {k: [] for k in predictions}
+    for i, row in enumerate(test):
+        weeks.setdefault(dt.date.fromisoformat(row["date"]).isocalendar()[:2], []).append(i)
+    weeks = [np.array(w) for w in weeks.values()]
+    rng = np.random.default_rng(1606)
+
+    def measure(name, idx):
+        observed = idx[np.isfinite(y[idx])]
+        p = predictions[name][observed]
+        rank = None
+        if len(p) > 1 and np.ptp(p) and np.ptp(y[observed]):
+            rank = float(spearmanr(p, y[observed]).statistic)
+        return rank, spread(sides[name][idx], y[idx], cost[idx], frozen=True)
+
+    out = {k: [] for k in predictions}
     for _ in range(draws):
-        i = np.concatenate([weeks[k] for k in rng.integers(len(weeks), size=len(weeks))])
-        for name, p in predictions.items():
-            out[name].append((spearmanr(p[i], y[i]).statistic, spread(p[i], y[i], cost[i])))
-    out = {k: np.array(v) for k, v in out.items()}
-    pct = lambda x: [round(float(v), 4) for v in np.percentile(x, [2.5, 97.5])]
+        idx = np.concatenate([weeks[k] for k in rng.integers(len(weeks), size=len(weeks))])
+        for name in predictions:
+            out[name].append(measure(name, idx))
+    out = {k: np.array(v, float) for k, v in out.items()}
+
+    def pct(values):
+        if not np.isfinite(values).all():
+            return None
+        return [round(float(v), 4) for v in np.percentile(values, [2.5, 97.5])]
+
+    point = {name: measure(name, np.arange(len(test))) for name in predictions}
     report = {}
-    for name, p in predictions.items():
-        report[name] = {"rank_corr": round(float(spearmanr(p, y).statistic), 4), "rank_corr_95": pct(out[name][:, 0]),
-                        "top_minus_bottom": round(float(spread(p, y, cost)), 4), "top_minus_bottom_95": pct(out[name][:, 1])}
+    for name, (rank, net) in point.items():
+        side = sides[name]
+        report[name] = {
+            "rank_corr": None if rank is None else round(rank, 4),
+            "rank_corr_95": pct(out[name][:, 0]),
+            "top_minus_bottom": None if net is None else round(net, 4),
+            "top_minus_bottom_95": None if net is None else pct(out[name][:, 1]),
+            "valid_spread_draws": int(np.isfinite(out[name][:, 1]).sum()),
+            "long_count": int((side == 1).sum()), "short_count": int((side == -1).sum()),
+            "missing_outcomes": int((~np.isfinite(y)).sum()),
+        }
         if name != "prices":
-            report[name]["gain_over_prices"] = round(report[name]["rank_corr"] - float(spearmanr(predictions["prices"], y).statistic), 4)
+            base = point["prices"][0]
+            report[name]["gain_over_prices"] = None if None in (rank, base) else round(rank - base, 4)
             report[name]["gain_95"] = pct(out[name][:, 0] - out["prices"][:, 0])
     return report
 
@@ -98,7 +153,8 @@ def evaluate(rows, texts, questions):
         predictions[name], best, cv = fit_predict(train, test, columns, words)
         chosen[name] = {"setting": best, "training_score": round(cv, 4)}
     predictions["jev guess alone"] = np.array([r["direct_guess"] for r in test])
-    return {"train": len(train), "test": len(test), "test_from": test[0]["date"], "test_to": test[-1]["date"],
+    return {"method": "prior_entry_days_v1", "cutoff": CONFIRM_FROM,
+            "train": len(train), "test": len(test), "test_from": test[0]["date"], "test_to": test[-1]["date"],
             "chosen": chosen, "models": ranges(test, predictions)}
 
 
