@@ -9,6 +9,7 @@ from prices import load as bars
 
 if __name__ == "__main__":
     rows, _ = load()
+    rows = [r for r in rows if r["y"] is not None]
     spy, news, later = bars("SPY"), [], []
     for r in rows:
         b = bars(r["ticker"])

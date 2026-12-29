@@ -2,6 +2,12 @@
 
 I wanted to know if an AI model that reads earnings releases could help predict stock moves. Then I tried two simple trend rules. For each of the five tests I wrote the rules down first and scored the test data once.
 
+**Historical results.** The numbers below come from the original runs. Tests 1 to 3
+used the full test period to pick the top and bottom fifths. Those spreads
+describe a retrospective comparison. A trader could not have known the cutoffs
+at entry. Test 2 also recalculated its split after filtering the sample.
+The revised method has not been scored on these releases.
+
 No test fully passed its own rules. The most useful result is a monthly trend rule on index funds. Its worst fall was 11%, against 25% for holding the same average amount.
 
 | Test | Passed? | Result |
@@ -66,6 +72,31 @@ The rule's lead came before 2023. After that it returned 10.3% a year, against 1
 - In test 3, I left out 16 releases that overlapped the training period. I made that change before scoring, and the plan records it.
 - The plans were committed before each result, but the commit dates come from my own computer.
 
+## Revised evaluation for tests 1 to 3
+
+The revised scorer records `prior_entry_days_v1` in each report. It uses the
+original January 27, 2026 test boundary. Training trades must close before
+that date. Tests 2 and 3 use the New York entry date from SEC acceptance time
+plus two minutes. They reject quotes after entry or more than 15 minutes old.
+The entry signal compares the quote midpoint with the last known close.
+A split between those observations can distort the signal. Daily adjustment
+factors enter only the outcome calculation.
+
+Each entry day uses the 20th and 80th percentiles of scores from earlier test
+days. The first five scores supply a minimum history. Until then the strategy
+takes no positions. It also sits out ties at either cutoff. Each leg pays
+its original cost. The weekly bootstrap resamples the positions as placed.
+The number of positions on each side can differ.
+
+Missing outcomes stay in the decision history. Training and rank correlation
+use observed outcomes. A missing return on a selected position or an empty
+leg makes the spread unavailable. The interval requires all draws to have
+a valid spread. Reports include the number of valid draws and missing outcomes.
+
+Existing samples still reflect the original price availability filters.
+Rebuilding a sample can change its membership. Treat any rerun as exploratory
+and keep the original plans and results for comparison.
+
 ## Run it
 
 You need Python 3.12 and [uv](https://docs.astral.sh/uv/). Run the tests with `uv run pytest`.
@@ -86,6 +117,6 @@ Tests 1 to 3 need `SEC_CONTACT` (a name and email, as the SEC asks), `TYPESAFE_A
 | 2 | `times.py`, `quotes.py`, `fast.py` |
 | 3 | `confirm.py fetch`, `read_jev.py`, `confirm.py score` |
 
-The scoring scripts for tests 1 to 3 stop if a result file already exists. Move `results.json`, `results-fast.json` or `results-confirm.json` away to score again.
+Use a separate working copy for later runs. The scoring scripts for tests 1 to 3 stop by default when a result file already exists.
 
 The release texts and price data are not included, because I may not have the right to share them. New downloads can differ a little from mine, since Yahoo adjusts old prices over time.

@@ -27,12 +27,22 @@ def extract(path, names, **env):
 
 def market(mutant):
     import numpy as np
-    spread = extract('model.py', 'spread', np=np).spread
+    lib = extract('model.py', 'positions spread', np=np)
     y = np.arange(5.)
-    control = spread(y, y, np.full(5, 0. if mutant else 0.25))
-    # Two dates with identical within-date ranks but disjoint score ranges.
-    pooled = spread(np.arange(10.), np.tile(y, 2), np.zeros(10))
-    return dict(both_legs_pay_cost=bool(control == 3.5), matches_daily_quintiles=bool(pooled == 4.))
+    scores = np.tile(y, 2)
+    days = ["a"] * 5 + ["b"] * 5
+    side = lib.positions(days, scores)
+    cost = lib.spread(side, scores, np.full(10, .25), frozen=True)
+    # Mutate the information available at decision time, keeping outcomes fixed.
+    later = np.r_[scores, np.full(10, 100.)]
+    if mutant:
+        lo, hi = np.quantile(later, [.2, .8])
+        prefix = np.where(scores > hi, 1, np.where(scores < lo, -1, 0))
+    else:
+        prefix = lib.positions(days + ["c"] * 10, later)[:10]
+    return dict(both_legs_pay_cost=bool(cost == 3.5),
+                decisions_use_past_only=bool(np.array_equal(prefix, side)
+                                             and side.tolist() == [0]*5 + [-1, 0, 0, 0, 1]))
 
 
 result = market(mutant)
