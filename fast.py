@@ -1,11 +1,11 @@
 """Scores the faster test once. See PLAN-FAST.md."""
-import bisect, collections, datetime as dt, json, math, pathlib, sys
+import bisect, collections, datetime as dt, json, math, pathlib, re, sys
 
 import numpy as np
 
-from clock import NY, close_of, schedule
+from clock import close_of, schedule
 from model import DATA, fit_predict, ranges, split
-from prices import load as history
+from prices import CONFIRM_FROM, load as history
 from trade import features
 
 COLUMNS = ["move", "ret1", "ret5", "ret20", "ret120", "vol20", "volume_jump", "log_dollar_volume", "gap", "open_now"]
@@ -13,7 +13,18 @@ EXIT_COST = 0.0005
 
 
 def moment(text):
-    return dt.datetime.fromisoformat(text[:19] + "+00:00")  # drops nanoseconds
+    value = dt.datetime.fromisoformat(text)
+    if value.tzinfo is None:
+        raise ValueError("timestamp requires a UTC offset")
+    return value
+
+
+def valid_quote_time(text, entry):
+    # datetime truncates nanoseconds. A quote one ns after entry is still future data.
+    age = entry - moment(text)
+    fraction = re.search(r"[.,](\d+)", text)
+    after = age == dt.timedelta(0) and fraction and fraction[1][6:].strip("0")
+    return not after and dt.timedelta(0) <= age <= dt.timedelta(minutes=15)
 
 
 def build_row(r, accepted, quote, book, spy, spy_minutes, raw):
@@ -21,30 +32,39 @@ def build_row(r, accepted, quote, book, spy, spy_minutes, raw):
     plan = schedule(accepted, [b[0] for b in spy])
     if plan is None:
         return "outside trading time"
-    if not quote or quote["bp"] <= 0 or quote["ap"] < quote["bp"] or plan["enter"] - moment(quote["t"]) > dt.timedelta(minutes=15):
+    if (not quote or not 0 < quote["bp"] <= quote["ap"] < math.inf
+            or not valid_quote_time(quote["t"], plan["enter"])):
         return "no usable quote"
     middle = (quote["bp"] + quote["ap"]) / 2
     gap = (quote["ap"] - quote["bp"]) / middle
     if gap > 0.05:
         return "spread above 5%"
-    known = features(book, spy, plan["last_day"])  # uses only days that had closed before entry
+    known = features(book, spy, plan["last_day"], hold=1)  # uses only days that had closed before entry
     if known is None or known["price"] < 5 or known["dollar_volume"] < 1e6:
         return "too small or too new"
     adjusted, last, exit_day = {b[0]: b[2] for b in book}, plan["last_day"], plan["exit"]
     entry_day = plan["enter"].date().isoformat()
-    if any(d not in adjusted for d in (last, exit_day, entry_day)) or entry_day not in raw:
-        return "missing daily price"
-    entry = middle * adjusted[entry_day] / raw[entry_day]  # same split and dividend basis as Yahoo
 
     def market(when):
         i = bisect.bisect_right(spy_minutes[0], when.timestamp()) - 1
-        return spy_minutes[1][i]
+        return spy_minutes[1][i] if i >= 0 else None
 
-    start = market(plan["enter"])
-    return known | {"id": r["id"], "date": r["date"], "exit": exit_day, "gap": gap, "open_now": float(plan["open_now"]),
-                    "move": entry / adjusted[last] - start / market(close_of(last)),
+    start, prior = market(plan["enter"]), market(close_of(last))
+    if not start or not prior:
+        return "no prior SPY price"
+    # Daily adjustment factors only become available after the close.
+    # They may put the outcome on a common basis, never the entry signal.
+    y = None
+    end = market(close_of(exit_day))
+    if (entry_day in adjusted and exit_day in adjusted and raw.get(entry_day)
+            and spy_minutes[0][-1] >= close_of(exit_day).timestamp() and end):
+        entry = middle * adjusted[entry_day] / raw[entry_day]
+        y = adjusted[exit_day] / entry - end / start
+    return known | {"id": r["id"], "date": entry_day, "entry": entry_day,
+                    "exit": exit_day, "gap": gap, "open_now": float(plan["open_now"]),
+                    "move": middle / known["price"] - start / prior,
                     "log_dollar_volume": math.log(known["dollar_volume"]), "cost": gap / 2 + EXIT_COST,
-                    "y": adjusted[exit_day] / entry - market(close_of(exit_day)) / start}
+                    "y": y}
 
 
 def load(name=""):
@@ -73,7 +93,8 @@ def evaluate(train, test, questions):
         predictions[name], best, cv = fit_predict(train, test, columns)
         chosen[name] = {"setting": best, "training_score": round(cv, 4)}
     predictions["jev guess alone"] = np.array([r["direct_guess"] for r in test])
-    return {"train": len(train), "test": len(test), "chosen": chosen, "models": ranges(test, predictions)}
+    return {"method": "prior_entry_days_v1", "cutoff": CONFIRM_FROM,
+            "train": len(train), "test": len(test), "chosen": chosen, "models": ranges(test, predictions)}
 
 
 if __name__ == "__main__":

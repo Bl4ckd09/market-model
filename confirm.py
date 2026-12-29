@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import download, fast, quotes, times
 from model import split
-from prices import DATA
+from prices import CONFIRM_FROM, DATA
 
 NAME = "-confirm"
 
@@ -27,9 +27,8 @@ if __name__ == "__main__":
         train, _ = split(fast.load()[0])
         test, dropped = fast.load(NAME)
         assert not {r["id"] for r in test} & {r["id"] for r in json.loads((DATA / "sample.json").read_text())}
-        last = max(r["exit"] for r in train)
-        dropped["filed before the last training trade ended"] = sum(r["date"] <= last for r in test)
-        test = [r for r in test if r["date"] > last]
+        dropped["accepted before test window"] = sum(r["date"] < CONFIRM_FROM for r in test)
+        test = [r for r in test if r["date"] >= CONFIRM_FROM]
         print(len(train), "train", len(test), "test, left out:", dropped)
         if sys.argv[1] == "score":
             report = {"left_out": dropped} | fast.evaluate(train, test, json.loads((DATA.parent / "questions.json").read_text()))

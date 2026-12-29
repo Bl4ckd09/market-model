@@ -13,12 +13,12 @@ def _back(bars, i, n):
     return bars[i - 1][2] / bars[i - 1 - n][2] - 1 if i - 1 - n >= 0 else None
 
 
-def features(bars, spy, filed):
+def features(bars, spy, filed, *, hold=HOLD):
     i, m = _entry(bars, filed), _entry(spy, filed)
-    if i < 22 or i + HOLD > len(bars) or m + HOLD > len(spy) or bars[i][0] != spy[m][0] or bars[i + HOLD - 1][0] != spy[m + HOLD - 1][0]:
+    if min(i, m) < 22 or m + hold > len(spy) or bars[i - 1][0] != spy[m - 1][0]:
         return None
     moves = [math.log(bars[k][2] / bars[k - 1][2]) for k in range(i - 21, i - 1)]
-    out = {"entry": bars[i][0], "exit": bars[i + HOLD - 1][0], "price": bars[i - 1][3],
+    out = {"entry": spy[m][0], "exit": spy[m + hold - 1][0], "price": bars[i - 1][3],
            "dollar_volume": statistics.median(b[3] * b[4] for b in bars[i - 20:i]),
            "vol20": statistics.pstdev(moves),
            "volume_jump": math.log((bars[i - 1][4] + 1) / (statistics.median(b[4] for b in bars[i - 21:i - 1]) + 1))}
@@ -31,4 +31,10 @@ def features(bars, spy, filed):
 def result(bars, spy, filed):
     """Stock return minus SPY return, from the entry open to the close four trading days later."""
     i, m = _entry(bars, filed), _entry(spy, filed)
-    return bars[i + HOLD - 1][2] / bars[i][1] - spy[m + HOLD - 1][2] / spy[m][1]
+    if m + HOLD > len(spy) or i == len(bars) or bars[i][0] != spy[m][0]:
+        return None
+    exit_day = spy[m + HOLD - 1][0]
+    j = bisect.bisect_left([b[0] for b in bars], exit_day)
+    if j == len(bars) or bars[j][0] != exit_day:
+        return None
+    return bars[j][2] / bars[i][1] - spy[m + HOLD - 1][2] / spy[m][1]
